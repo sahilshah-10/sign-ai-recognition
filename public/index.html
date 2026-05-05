@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignAI — Sign Language Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ── Loading screen ─────────────────────────────────────── -->
+  <div id="loadingScreen">
+    <div class="loading-inner">
+      <div class="loading-logo">Sign<em>AI</em></div>
+      <div class="loading-bar"><div class="loading-fill" id="loadingFill"></div></div>
+      <p class="loading-label" id="loadingLabel">Initialising…</p>
+    </div>
+  </div>
+
+  <!-- ── App shell ──────────────────────────────────────────── -->
+  <div class="app" id="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">Sign<em>AI</em></div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-panel="camera">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Camera
+        </button>
+        <button class="nav-item" data-panel="history">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          History
+        </button>
+        <button class="nav-item" data-panel="reference">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Reference
+        </button>
+        <button class="nav-item" data-panel="settings">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Settings
+        </button>
+      </nav>
+
+      <div class="sidebar-status">
+        <div class="status-row">
+          <div class="status-dot" id="camStatusDot"></div>
+          <span id="camStatusLabel">Camera off</span>
+        </div>
+        <div class="status-row" style="margin-top:6px;">
+          <div class="status-dot" id="apiStatusDot"></div>
+          <span id="apiStatusLabel">Checking API…</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+
+      <!-- ── CAMERA PANEL ──────────────────────────────────── -->
+      <section class="panel active" id="panel-camera">
+        <div class="panel-header">
+          <h1>Sign Language <em>Assistant</em></h1>
+          <p class="panel-sub">Spell with your hands · Let AI do the rest</p>
+        </div>
+
+        <div class="camera-layout">
+
+          <!-- Left: Camera -->
+          <div class="camera-col">
+            <div class="cam-card">
+              <div class="cam-wrap" id="camWrap">
+                <video id="video" autoplay playsinline muted></video>
+                <canvas id="overlay"></canvas>
+
+                <!-- Placeholder -->
+                <div class="cam-placeholder" id="placeholder">
+                  <div class="cam-ph-icon">
+                    <svg width="32" height="32" fill="none" viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" stroke="white" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.3"/></svg>
+                  </div>
+                  <p>Click <strong>Start Camera</strong> to begin</p>
+                  <p class="cam-ph-sub">Webcam access required</p>
+                </div>
+
+                <!-- Scan line -->
+                <div class="scan-line" id="scanLine"></div>
+
+                <!-- Detected letter badge -->
+                <div class="letter-badge" id="letterBadge">
+                  <span id="letterChar">—</span>
+                </div>
+
+                <!-- Confidence bar -->
+                <div class="conf-bar-wrap" id="confWrap">
+                  <div class="conf-bar" id="confBar"></div>
+                </div>
+
+                <!-- Hold progress ring -->
+                <div class="hold-ring" id="holdRing">
+                  <svg width="44" height="44" viewBox="0 0 44 44">
+                    <circle class="ring-track" cx="22" cy="22" r="19"/>
+                    <circle class="ring-prog" id="ringProg" cx="22" cy="22" r="19"/>
+                  </svg>
+                  <span class="hold-label" id="holdLabel">A</span>
+                </div>
+              </div>
+
+              <div class="cam-footer">
+                <button class="btn btn-primary" id="btnCam">
+                  <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
+                  Start Camera
+                </button>
+                <button class="btn btn-ghost" id="btnSnap" disabled title="Save snapshot">
+                  <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="13" r="3" stroke="currentColor" stroke-width="1.5"/></svg>
+                  Snap
+                </button>
+              </div>
+            </div>
+
+            <!-- Tips -->
+            <div class="tips-row">
+              <div class="tip-chip">✋ Hold sign ~1s to type</div>
+              <div class="tip-chip">🖐 Open palm = space</div>
+              <div class="tip-chip">⌫ Backspace key works</div>
+            </div>
+          </div>
+
+          <!-- Right: Controls -->
+          <div class="controls-col">
+
+            <!-- Phrase box -->
+            <div class="card" id="phraseCard">
+              <div class="card-label">
+                <span>Signed phrase</span>
+                <span class="letter-count" id="letterCount">0 letters</span>
+              </div>
+              <div class="phrase-display" id="phraseDisplay">
+                <span class="ph-text">Start signing…</span>
+                <span class="cursor-blink"></span>
+              </div>
+              <div class="phrase-actions">
+                <button class="btn btn-sm btn-ghost" id="btnBs" disabled>⌫ Back</button>
+                <button class="btn btn-sm btn-ghost btn-danger" id="btnClear" disabled>Clear</button>
+                <button class="btn btn-sm btn-ghost" id="btnCopy" disabled>Copy</button>
+              </div>
+            </div>
+
+            <!-- AI box -->
+            <div class="card" id="aiCard">
+              <div class="card-label">AI assistant</div>
+
+              <div class="task-grid">
+                <button class="task-btn active" data-task="expand">
+                  <span class="task-icon">✦</span>
+                  <span>Expand</span>
+                </button>
+                <button class="task-btn" data-task="reply">
+                  <span class="task-icon">✉</span>
+                  <span>Reply</span>
+                </button>
+                <button class="task-btn" data-task="question">
+                  <span class="task-icon">?</span>
+                  <span>Answer</span>
+                </button>
+                <button class="task-btn" data-task="email">
+                  <span class="task-icon">📄</span>
+                  <span>Email</span>
+                </button>
+                <button class="task-btn" data-task="translate_fr">
+                  <span class="task-icon">FR</span>
+                  <span>French</span>
+                </button>
+                <button class="task-btn" data-task="translate_es">
+                  <span class="task-icon">ES</span>
+                  <span>Spanish</span>
+                </button>
+                <button class="task-btn" data-task="poem">
+                  <span class="task-icon">✿</span>
+                  <span>Poem</span>
+                </button>
+                <button class="task-btn" data-task="summarize">
+                  <span class="task-icon">↓</span>
+                  <span>Clean up</span>
+                </button>
+              </div>
+
+              <button class="btn btn-primary btn-full" id="btnSend" disabled>
+                Search→
+              </button>
+
+              <div class="ai-result-wrap">
+                <div class="ai-result" id="aiResult">
+                  <span class="ai-placeholder">Your AI response will appear here.</span>
+                </div>
+                <div class="typing-dots" id="typingDots">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="ai-actions" id="aiActions" style="display:none;">
+                  <button class="btn btn-sm btn-ghost" id="btnCopyAI">Copy response</button>
+                  <button class="btn btn-sm btn-ghost" id="btnSaveHistory">Save to history</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ── HISTORY PANEL ─────────────────────────────────── -->
+      <section class="panel" id="panel-history">
+        <div class="panel-header">
+          <h1>Session <em>History</em></h1>
+          <p class="panel-sub">Your signed messages and AI responses</p>
+        </div>
+        <div class="history-toolbar">
+          <button class="btn btn-sm btn-ghost btn-danger" id="btnClearHistory">Clear all</button>
+        </div>
+        <div class="history-list" id="historyList">
+          <div class="empty-state">No history yet. Sign something and save it.</div>
+        </div>
+      </section>
+
+      <!-- ── REFERENCE PANEL ───────────────────────────────── -->
+      <section class="panel" id="panel-reference">
+        <div class="panel-header">
+          <h1>ASL <em>Reference</em></h1>
+          <p class="panel-sub">American Sign Language alphabet — hover for hand description</p>
+        </div>
+        <div class="ref-grid" id="refGrid"></div>
+      </section>
+
+      <!-- ── SETTINGS PANEL ────────────────────────────────── -->
+      <section class="panel" id="panel-settings">
+        <div class="panel-header">
+          <h1>App <em>Settings</em></h1>
+          <p class="panel-sub">Configure detection and AI behaviour</p>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-title">Detection</div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <label>Hold duration</label>
+              <span class="setting-desc">How long to hold a sign before it registers</span>
+            </div>
+            <div class="setting-control">
+              <input type="range" id="holdDuration" min="400" max="2000" step="100" value="1100" />
+              <span class="range-val" id="holdDurationVal">1.1s</span>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <label>Detection confidence</label>
+              <span class="setting-desc">Minimum confidence to detect a hand</span>
+            </div>
+            <div class="setting-control">
+              <input type="range" id="detConf" min="0.4" max="0.95" step="0.05" value="0.72" />
+              <span class="range-val" id="detConfVal">72%</span>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <label>Show skeleton</label>
+              <span class="setting-desc">Draw hand landmarks on camera feed</span>
+            </div>
+            <div class="setting-control">
+              <label class="toggle">
+                <input type="checkbox" id="showSkeleton" checked />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <label>Sound feedback</label>
+              <span class="setting-desc">Play a soft click when a letter registers</span>
+            </div>
+            <div class="setting-control">
+              <label class="toggle">
+                <input type="checkbox" id="soundFeedback" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-title">AI</div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <label>Streaming responses</label>
+              <span class="setting-desc">Show AI response word-by-word as it generates</span>
+            </div>
+            <div class="setting-control">
+              <label class="toggle">
+                <input type="checkbox" id="streamMode" checked />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <label>Auto-save to history</label>
+              <span class="setting-desc">Automatically save each AI response</span>
+            </div>
+            <div class="setting-control">
+              <label class="toggle">
+                <input type="checkbox" id="autoSave" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-title">About</div>
+          <div class="about-block">
+            <p><strong>SignAI</strong> — Real-time ASL recognition + Claude AI</p>
+            <p>Hand tracking: MediaPipe Hands (Google)</p>
+            <p>AI backend: Anthropic Claude Opus 4</p>
+            <p>Built with Node.js + Express</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+  <script src="js/asl.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
