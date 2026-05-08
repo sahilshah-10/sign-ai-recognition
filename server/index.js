@@ -15,7 +15,7 @@ const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
 });
 
-// ── Task prompt builders ─────────────────────────────────────────────────────
+//prompt builder
 const TASK_PROMPTS = {
   expand: (text) =>
     `The user communicated the following via ASL sign language: "${text}"\n\nExpand this into a clear, natural, well-formed sentence or short paragraph. Keep it genuine and concise.`,
@@ -42,9 +42,8 @@ const TASK_PROMPTS = {
     `The user spelled the following words via ASL sign language: "${text}"\n\nWrite a short, beautiful 4-line poem inspired by these words.`,
 };
 
-// ── Routes ────────────────────────────────────────────────────────────────────
 
-// Health check
+// Route Health check
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',

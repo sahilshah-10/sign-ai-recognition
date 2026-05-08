@@ -12,7 +12,7 @@ const CameraModule = (() => {
   let holdLetter  = null;
   let holdStart   = 0;
   let holdTimer   = null;
-  let holdMs      = 750;
+  let holdMs      = 1100;
 
   // Callbacks
   let onLetter    = null;  // called when a letter is committed
